@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Pizzería</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 10px;
+      background: #f5f5f5;
+    }
+    .container {
+      display: flex;
+      gap: 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .seccion {
+      flex: 1;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h3 {
+      margin: 10px 0 15px;
+      text-align: center;
+      background: #E63946;
+      color: white;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    button {
+      background: #E63946;
+      color: white;
+      border: none;
+      padding: 15px 10px;
+      margin: 5px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 48%;
+      min-height: 50px;
+      transition: all 0.2s;
+    }
+    button:hover { background: #d62839; transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+    .extra-btn { background: #e9c46a; color: #264653; }
+    .extra-btn:hover { background: #d8923f; }
+    .quitar-btn { background: #e76f51; }
+    .quitar-btn:hover { background: #d65a3d; }
+    .btn-final {
+      width: 100%;
+      background: #06d6a0;
+      font-size: 20px;
+      font-weight: bold;
+      height: 60px;
+      margin-top: 20px;
+    }
+    .btn-final:hover { background: #05c391; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    .ticket {
+      background: #f8f9fa;
+      border: 2px dashed #dee2e6;
+      padding: 15px;
+      min-height: 260px;
+      overflow-y: auto;
+    }
+    .pizza-item {
+      background: #fff8dc;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border-left: 4px solid #E63946;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .pizza-info {
+      flex: 1;
+      font-family: monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .btn-cantidad {
+      padding: 4px 8px;
+      font-size: 12px;
+      width: auto;
+      margin: 0 2px;
+      min-height: auto;
+      border-radius: 5px;
+    }
+    .btn-menos {
+      background: #ff6b6b;
+    }
+    .btn-menos:hover {
+      background: #ff5252;
+    }
+    .btn-mas {
+      background: #51cf66;
+    }
+    .btn-mas:hover {
+      background: #40c057;
+    }
+    .btn-borrar-pizza {
+      background: #dc3545;
+      padding: 4px 8px;
+      font-size: 12px;
+      width: auto;
+      margin: 0 2px;
+      min-height: auto;
+    }
+    .btn-borrar-pizza:hover {
+      background: #c82333;
+    }
+    .precio-total {
+      font-size: 24px;
+      font-weight: bold;
+      color: #E63946;
+      text-align: center;
+      margin: 15px 0;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      border: 2px solid #E63946;
+    }
+    .btn-limpiar {
+      width: 100%;
+      background: #6c757d;
+    }
+    .btn-limpiar:hover {
+      background: #5a6268;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- IZQUIERDA -->
+    <div class="seccion">
+      <h3>🍕 Selecciona Pizzas (suma +1)</h3>
+      <button onclick="addPizza('Queso')">➕ Queso</button>
+      <button onclick="addPizza('Jamón')">➕ Jamón</button>
+      <button onclick="addPizza('Peperoni')">➕ Peperoni</button>
+      <button onclick="addPizza('Hawaiana')">➕ Hawaiana</button>
+      <button onclick="addPizza('Champiñones')">➕ Champiñones</button>
+
+      <h3>🎯 Ingredientes</h3>
+      <div style="display: flex; gap: 10px;">
+        <!-- COLUMNA EXTRA -->
+        <div style="flex: 1;">
+          <button class="extra-btn" onclick="modoIngredientes('extra')" style="width: 100%;">➕ EXTRA</button>
+          <div id="panel-extra" style="display:none;">
+            <button onclick="agregarIngrediente('extra', 'Queso')" style="width: 100%; margin: 5px 0;">Queso</button>
+            <button onclick="agregarIngrediente('extra', 'Jamón')" style="width: 100%; margin: 5px 0;">Jamón</button>
+            <button onclick="agregarIngrediente('extra', 'Peperoni')" style="width: 100%; margin: 5px 0;">Peperoni</button>
+            <button onclick="agregarIngrediente('extra', 'Piña')" style="width: 100%; margin: 5px 0;">Piña</button>
+            <button onclick="agregarIngrediente('extra', 'Champiñones')" style="width: 100%; margin: 5px 0;">Champiñones</button>
+          </div>
+        </div>
+
+        <!-- COLUMNA QUITAR -->
+        <div style="flex: 1;">
+          <button class="quitar-btn" onclick="modoIngredientes('quitar')" style="width: 100%;">➖ QUITAR</button>
+          <div id="panel-quitar" style="display:none;">
+            <button onclick="agregarIngrediente('quitar', 'Queso')" style="width: 100%; margin: 5px 0;">Queso</button>
+            <button onclick="agregarIngrediente('quitar', 'Jamón')" style="width: 100%; margin: 5px 0;">Jamón</button>
+            <button onclick="agregarIngrediente('quitar', 'Peperoni')" style="width: 100%; margin: 5px 0;">Peperoni</button>
+            <button onclick="agregarIngrediente('quitar', 'Piña')" style="width: 100%; margin: 5px 0;">Piña</button>
+            <button onclick="agregarIngrediente('quitar', 'Champiñones')" style="width: 100%; margin: 5px 0;">Champiñones</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-limpiar" onclick="limpiarTodo()">🗑️ Limpiar todo</button>
+    </div>
+
+    <!-- DERECHA -->
+    <div class="seccion">
+      <h3>👤 Datos del Cliente</h3>
+      <input id="nombre_cliente" placeholder="Nombre del cliente" />
+      <input id="telefono_cliente" placeholder="Número de celular" />
+
+      <h3>🛒 Pizzas en la orden</h3>
+      <div class="ticket" id="ticket">
+        🎯 Empieza a agregar pizzas
+      </div>
+
+      <div class="precio-total" id="total">Total: $0</div>
+
+      <button class="btn-final" onclick="enviarOrden()">
+        ✅ TERMINADO E IMPRIMIR
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let pizzas = [];
+    let modoActual = "";
+
+    function addPizza(nombre) {
+      // OPCIÓN 2: Solo agrupa si NO tiene extras ni ingredientes para quitar
+      const existe = pizzas.find(p => 
+        p.nombre === nombre && p.extras.length === 0 && p.sin.length === 0
+      );
+      
+      if (existe) {
+        // Si existe SIN ingredientes, suma +1
+        existe.cantidad += 1;
+      } else {
+        // Si tiene ingredientes o no existe, crea nueva
+        pizzas.push({ nombre, cantidad: 1, extras: [], sin: [] });
+      }
+      renderTicket();
+      document.getElementById("panel-extra").style.display = "none";
+      document.getElementById("panel-quitar").style.display = "none";
+    }
+
+    function modoIngredientes(modo) {
+      if (pizzas.length === 0) {
+        alert("Primero agrega una pizza");
+        return;
+      }
+      
+      // Mostrar/ocultar columnas
+      const panelExtra = document.getElementById("panel-extra");
+      const panelQuitar = document.getElementById("panel-quitar");
+      
+      if (modo === "extra") {
+        panelExtra.style.display = panelExtra.style.display === "none" ? "block" : "none";
+        panelQuitar.style.display = "none";
+      } else {
+        panelQuitar.style.display = panelQuitar.style.display === "none" ? "block" : "none";
+        panelExtra.style.display = "none";
+      }
+    }
+
+    function agregarIngrediente(tipo, ing) {
+      if (pizzas.length === 0) return;
+      const p = pizzas[pizzas.length - 1];
+      const lista = tipo === "extra" ? p.extras : p.sin;
+      
+      if (!lista.includes(ing)) {
+        lista.push(ing);
+      } else {
+        lista.splice(lista.indexOf(ing), 1);
+      }
+      renderTicket();
+    }
+
+    function modificarCantidad(index, cambio) {
+      const nuevaCantidad = pizzas[index].cantidad + cambio;
+      
+      // No permitir cantidad menor a 1
+      if (nuevaCantidad < 1) {
+        alert("La cantidad no puede ser menor a 1");
+        return;
+      }
+      
+      pizzas[index].cantidad = nuevaCantidad;
+      renderTicket();
+    }
+
+    function borrarPizza(index) {
+      pizzas.splice(index, 1);
+      renderTicket();
+    }
+
+    function renderTicket() {
+      const div = document.getElementById("ticket");
+      if (pizzas.length === 0) {
+        div.innerHTML = "🎯 Empieza a agregar pizzas";
+        actualizarTotal();
+        return;
+      }
+
+      let html = "";
+      pizzas.forEach((p, index) => {
+        let linea = `<strong>${p.cantidad} - ${p.nombre}</strong>`;
+        if (p.extras.length) linea += `<br><span style="color:green;font-size:12px">➕ ${p.extras.join(", ")}</span>`;
+        if (p.sin.length) linea += `<br><span style="color:red;font-size:12px">➖ ${p.sin.join(", ")}</span>`;
+        
+        html += `<div class="pizza-item">
+                   <div class="pizza-info">${linea}</div>
+                   <div style="display: flex; gap: 5px; margin-left: 10px; flex-wrap: wrap; justify-content: flex-end;">
+                     <button class="btn-cantidad btn-menos" onclick="modificarCantidad(${index}, -1)">➖</button>
+                     <button class="btn-cantidad btn-mas" onclick="modificarCantidad(${index}, 1)">➕</button>
+                     <button class="btn-borrar-pizza" onclick="borrarPizza(${index})">❌</button>
+                   </div>
+                 </div>`;
+      });
+      div.innerHTML = html;
+      actualizarTotal();
+    }
+
+    function actualizarTotal() {
+      const precios = {
+        Queso: 120,
+        Jamón: 140,
+        Peperoni: 150,
+        Hawaiana: 170,
+        Champiñones: 150
+      };
+      
+      let total = 0;
+      pizzas.forEach(p => {
+        const base = precios[p.nombre] || 120;
+        total += p.cantidad * base;
+        total += p.extras.length * 40;
+      });
+      
+      document.getElementById("total").textContent = `Total: $${total}`;
+      return total;
+    }
+
+    function limpiarTodo() {
+      pizzas = [];
+      modoActual = "";
+      document.getElementById("panel-extra").style.display = "none";
+      document.getElementById("panel-quitar").style.display = "none";
+      document.getElementById("nombre_cliente").value = "";
+      document.getElementById("telefono_cliente").value = "";
+      renderTicket();
+    }
+
+    async function enviarOrden() {
+      const nombre = document.getElementById("nombre_cliente").value.trim();
+      const tel = document.getElementById("telefono_cliente").value.trim();
+
+      if (!pizzas.length || !nombre || !tel) {
+        alert("Completa pizzas, nombre y celular.");
+        return;
+      }
+
+      const total = actualizarTotal();
+
+      const payload = {
+        pizzas,
+        nombre_cliente: nombre,
+        telefono: tel,
+        total: total
+      };
+
+      try {
+        const res = await fetch("/orden", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert(`✅ Pedido #${data.id} guardado e impreso.`);
+          limpiarTodo();
+        }
+      } catch (e) {
+        alert("Error: " + e.message);
+      }
+    }
+  </script>
+</body>
+</html>
